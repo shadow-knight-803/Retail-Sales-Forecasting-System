@@ -1,0 +1,52 @@
+# ==============================
+# Core
+# ==============================
+numpy
+pandas
+python-dateutil
+
+# ==============================
+# Visualization (optional but useful)
+# ==============================
+matplotlib
+seaborn
+
+# ==============================
+# Machine Learning
+# ==============================
+scikit-learn
+xgboost
+
+# ==============================
+# Time Series (Hybrid Model)
+# ==============================
+prophet
+cmdstanpy
+holidays
+tqdm
+importlib-resources
+stanio
+
+# ==============================
+# Utilities
+# ==============================
+joblib
+PyYAML
+python-dotenv
+
+# ==============================
+# Web App / Deployment
+# ==============================
+flask
+gunicorn
+
+# ==============================
+# Testing
+# ==============================
+pytest
+pytest-cov
+
+
+ipykernel
+
+-e .

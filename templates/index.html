@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Retail Demand Prediction</title>
+</head>
+<body>
+
+<h2>Retail Demand Forecasting</h2>
+
+<form action="/predict_form" method="post">
+
+    Store ID: <input type="number" name="Store" required><br><br>
+
+    Promo (0/1): <input type="number" name="Promo" required><br><br>
+
+    Date: <input type="date" name="Date" required><br><br>
+
+    <input type="submit" value="Predict">
+
+</form>
+
+<h3>{{ prediction }}</h3>
+
+</body>
+</html>

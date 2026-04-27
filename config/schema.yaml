@@ -1,0 +1,10 @@
+columns:
+  Store: int
+  Date: datetime
+  Sales: float
+  Customers: float
+  Open: int
+  Promo: int
+
+target_column: Sales
+date_column: Date
