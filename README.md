@@ -3,6 +3,14 @@
 An end-to-end machine learning system for predicting retail store sales using time-series forecasting and advanced feature engineering. The project includes a complete ML pipeline, REST API, and an interactive web interface for real-time predictions.
 
 ---
+## 🔗 Live Demo & API Documentation
+
+Explore and test the deployed FastAPI Swagger UI:
+
+👉 Live API Docs:
+https://retail-sales-forecasting-system.onrender.com
+
+---
 
 ## 🚀 Features
 
