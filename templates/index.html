@@ -1,25 +1,435 @@
-<!DOCTYPE html>
-<html>
+﻿<!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>Retail Demand Prediction</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Retail Sales Pipeline Dashboard</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --panel: rgba(15, 23, 42, 0.9);
+            --accent: #38bdf8;
+            --accent-strong: #14b8a6;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --success: #22c55e;
+            --danger: #f87171;
+            font-family: Inter, system-ui, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 30%),
+                        linear-gradient(180deg, #020617 0%, #0f172a 100%);
+            color: var(--text);
+        }
+
+        .page {
+            width: min(1200px, 100%);
+            margin: 0 auto;
+            padding: 32px 24px 48px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: clamp(2rem, 2.6vw, 3rem);
+            line-height: 1.05;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            max-width: 610px;
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            border-radius: 24px;
+            backdrop-filter: blur(18px);
+            padding: 28px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.18);
+        }
+
+        .card h2 {
+            margin: 0 0 16px;
+            font-size: 1.35rem;
+        }
+
+        .form-group {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: inline-flex;
+            font-size: 0.95rem;
+            letter-spacing: 0.01em;
+            color: var(--muted);
+        }
+
+        input,
+        button {
+            width: 100%;
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            background: rgba(15, 23, 42, 0.82);
+            color: var(--text);
+            font-size: 1rem;
+            padding: 14px 16px;
+            transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+        }
+
+        input:focus,
+        button:focus-visible {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+        }
+
+        button {
+            cursor: pointer;
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #091a2f;
+            margin-top: 6px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-card {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .result-card .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            border-radius: 20px;
+            background: rgba(2, 8, 24, 0.7);
+            border: 1px solid rgba(56, 189, 248, 0.12);
+        }
+
+        .status strong {
+            color: var(--accent);
+        }
+
+        .result-card .output {
+            padding: 26px;
+            border-radius: 24px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            min-height: 130px;
+            display: grid;
+            place-content: center;
+            text-align: center;
+        }
+
+        .output h3 {
+            margin: 0;
+            font-size: clamp(1.4rem, 2vw, 2rem);
+        }
+
+        .output p {
+            margin: 10px 0 0;
+            color: var(--muted);
+        }
+
+        .pipeline-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 14px;
+        }
+
+        .pipeline-list li {
+            border-radius: 18px;
+            padding: 18px 20px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 16px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.08);
+            transition: transform 220ms ease, background 220ms ease;
+        }
+
+        .pipeline-list li.active {
+            transform: translateX(4px);
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.28);
+        }
+
+        .pipeline-list li.done {
+            opacity: 0.88;
+        }
+
+        .pipeline-bullet {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.9);
+            flex-shrink: 0;
+        }
+
+        .pipeline-step {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .pipeline-step span {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .pipeline-step small {
+            color: var(--muted);
+        }
+
+        .progress-wrap {
+            display: grid;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.18);
+            overflow: hidden;
+        }
+
+        .progress-bar span {
+            display: block;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #14b8a6);
+            transition: width 450ms ease;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .feature-pill {
+            padding: 16px 18px;
+            border-radius: 18px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            background: rgba(15, 23, 42, 0.75);
+            color: var(--text);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .feature-pill strong {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+
+        footer {
+            margin-top: 32px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
+    <div class="page">
+        <header>
+            <div>
+                <h1>Retail Sales Pipeline Dashboard</h1>
+                <p>Predict next sales with a smooth UI that reveals the prediction pipeline step by step. Input your store, promo state, and date, then watch the pipeline come alive.</p>
+            </div>
+        </header>
 
-<h2>Retail Demand Forecasting</h2>
+        <div class="grid">
+            <section class="card">
+                <h2>Prediction Input</h2>
+                <form id="predictionForm">
+                    <div class="form-group">
+                        <label for="store">Store ID</label>
+                        <input id="store" name="Store" type="number" min="1" placeholder="e.g. 1" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="promo">Promo Active</label>
+                        <input id="promo" name="Promo" type="number" min="0" max="1" placeholder="0 or 1" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="date">Forecast Date</label>
+                        <input id="date" name="Date" type="date" required />
+                    </div>
+                    <button type="submit">Run Prediction</button>
+                </form>
 
-<form action="/predict_form" method="post">
+                <div class="pipeline-wrap">
+                    <h2 style="margin-top: 34px;">Pipeline Preview</h2>
+                    <ul class="pipeline-list" id="pipelineSteps">
+                        <li id="step-1"><span class="pipeline-bullet"></span><div class="pipeline-step"><span>Loading model</span><small>Fetch prediction model from artifacts</small></div></li>
+                        <li id="step-2"><span class="pipeline-bullet"></span><div class="pipeline-step"><span>Feature engineering</span><small>Build lag, rolling, and time features</small></div></li>
+                        <li id="step-3"><span class="pipeline-bullet"></span><div class="pipeline-step"><span>Running prediction</span><small>Apply model and generate forecast</small></div></li>
+                        <li id="step-4"><span class="pipeline-bullet"></span><div class="pipeline-step"><span>Rendering result</span><small>Show output instantly</small></div></li>
+                    </ul>
+                    <div class="progress-wrap">
+                        <div class="progress-bar"><span id="progressFill"></span></div>
+                        <small id="progressLabel">Idle</small>
+                    </div>
+                </div>
+            </section>
 
-    Store ID: <input type="number" name="Store" required><br><br>
+            <section class="card result-card">
+                <div class="status">
+                    <strong>Live pipeline status</strong>
+                    <span id="liveStatus">Waiting for input</span>
+                </div>
 
-    Promo (0/1): <input type="number" name="Promo" required><br><br>
+                <div class="output" id="resultBox">
+                    <div>
+                        <h3 id="resultHeadline">{{ prediction|default('Ready when you are') }}</h3>
+                        <p id="resultSubline">The prediction output appears here once the pipeline completes.</p>
+                    </div>
+                </div>
 
-    Date: <input type="date" name="Date" required><br><br>
+                <div class="feature-grid">
+                    <div class="feature-pill"><strong>Train-aware</strong> Uses historical store performance to generate lag and trend features.</div>
+                    <div class="feature-pill"><strong>Promo-aware</strong> Includes promotional activity to improve demand accuracy.</div>
+                    <div class="feature-pill"><strong>Time features</strong> Extracts weekday, month, ISO week, and weekend signals.</div>
+                    <div class="feature-pill"><strong>Model ready</strong> Loads the trained XGBoost model and returns clean, numeric predictions.</div>
+                </div>
+            </section>
+        </div>
 
-    <input type="submit" value="Predict">
+        <footer>Designed to make pipeline transitions feel smooth and transparent for your retail forecasting system.</footer>
+    </div>
 
-</form>
+    <script>
+        const form = document.getElementById('predictionForm');
+        const progressFill = document.getElementById('progressFill');
+        const progressLabel = document.getElementById('progressLabel');
+        const liveStatus = document.getElementById('liveStatus');
+        const resultHeadline = document.getElementById('resultHeadline');
+        const resultSubline = document.getElementById('resultSubline');
+        const stepItems = [
+            document.getElementById('step-1'),
+            document.getElementById('step-2'),
+            document.getElementById('step-3'),
+            document.getElementById('step-4'),
+        ];
 
-<h3>{{ prediction }}</h3>
+        function resetPipeline() {
+            stepItems.forEach(item => {
+                item.classList.remove('active', 'done');
+            });
+            progressFill.style.width = '0%';
+            progressLabel.textContent = 'Ready to run';
+            liveStatus.textContent = 'Waiting for input';
+        }
 
+        function setStep(index, label) {
+            stepItems.forEach((item, idx) => {
+                item.classList.toggle('active', idx === index);
+                if (idx < index) item.classList.add('done');
+            });
+            progressFill.style.width = `${(index / stepItems.length) * 100}%`;
+            progressLabel.textContent = label;
+            liveStatus.textContent = label;
+        }
+
+        async function wait(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const formData = new FormData(form);
+
+            form.querySelector('button').disabled = true;
+            resultHeadline.textContent = 'Predicting...';
+            resultSubline.textContent = 'The pipeline is executing. Please stand by.';
+            resetPipeline();
+
+            try {
+                setStep(0, 'Loading model');
+                await wait(350);
+                setStep(1, 'Feature engineering');
+                await wait(400);
+                setStep(2, 'Running prediction');
+
+                const response = await fetch('/predict_api', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const body = await response.json();
+                if (!response.ok || body.status === 'error') {
+                    throw new Error(body.message || 'Prediction failed');
+                }
+
+                await wait(300);
+                setStep(3, 'Rendering result');
+                await wait(120);
+                progressFill.style.width = '100%';
+                progressLabel.textContent = 'Complete';
+                liveStatus.textContent = 'Prediction ready';
+
+                resultHeadline.textContent = `Forecast: ${body.prediction.toFixed(2)} sales`;
+                resultSubline.textContent = 'This output is based on the trained pipeline and current store inputs.';
+            } catch (error) {
+                progressFill.style.width = '100%';
+                progressFill.style.background = 'linear-gradient(90deg, #f87171, #fb7185)';
+                progressLabel.textContent = 'Error';
+                liveStatus.textContent = 'Pipeline interrupted';
+                resultHeadline.textContent = 'Oops, something went wrong';
+                resultSubline.textContent = error.message || 'Unable to calculate prediction.';
+            } finally {
+                form.querySelector('button').disabled = false;
+            }
+        });
+
+        resetPipeline();
+    </script>
 </body>
 </html>
